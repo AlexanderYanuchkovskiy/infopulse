@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Новостной портал</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='ind_style.css') }}">
+</head>
+<body>
+    <!-- Шапка сайта -->
+    <div class="header">
+        <div class="logo">ИНФОПУЛЬС</div>
+        <div class="date-time">
+            <span id="current-date">{{ current_date }}</span>
+        </div>
+        <div class="auth-buttons">
+            {% if user_id %}
+                <span>Привет, {{ session.get('username', 'Пользователь') }}!</span>
+                <a href="{{ url_for('logout') }}">Выйти</a>
+            {% else %}
+                <a href="{{ url_for('login') }}">Войти</a>
+                <a href="{{ url_for('register') }}">Регистрация</a>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Основной контент -->
+    <div class="app">
+        <!-- Левая панель -->
+        <div class="sidebar">
+            <h2>Категории</h2>
+            <form method="POST">
+                <div class="search-row">
+                    <input type="text" name="query" id="query"
+                           placeholder="Поиск по тегу..."
+                           class="search-input">
+                    <button type="submit" class="search-btn">
+                        🔍
+                    </button>
+                </div>
+            </form>
+            <div class="tags">
+                <a href="{{ url_for('index') }}" class="tag active" >📰 Все новости</a>
+            </div>
+        </div>
+
+        <!-- Центральная панель -->
+        <div class="feed">
+
+            <div class="flash-messages">
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                            <div class="flash-{{ category }}">{{ message }}</div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+            </div>
+
+            <h2>Лента новостей</h2>
+            <div class="news-list">
+                {% for item in news %}
+                    <a href="{{ url_for('show_news_detail', news_id=item.id) }}" class="news-card-link">
+                        <div class="news-card" data-id="{{ item.id }}">
+                            <h3>{{ item.title }}</h3>
+                            <div class="meta">
+                                <span>{{ item.published_at }}</span>
+                                <span>{{ item.hashtag }}</span>
+                            </div>
+                        </div>
+                    </a>
+                {% endfor %}
+            </div>
+            <button class="refresh">Обновить ленту</button>
+        </div>
+
+
+    </div>
+</body>
+</html>

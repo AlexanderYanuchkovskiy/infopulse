@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Новость {{ news_id }} - ИНФОПУЛЬС</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='news_style.css') }}">
+    <script src="https://unpkg.com/htmx.org@1.9.10"></script>
+</head>
+<body>
+    <!-- Шапка сайта -->
+    <div class="header">
+        <div class="logo">
+            <a href="{{ url_for('index') }}" style="color: #d52b1e; text-decoration: none;">ИНФОПУЛЬС</a>
+        </div>
+        <div class="date-time">{{ current_date }}</div>
+        <div class="auth-buttons">
+            {% if user_id %}
+                <span>Привет, {{ session.get('username', 'Пользователь') }}!</span>
+                <a href="{{ url_for('logout') }}">Выйти</a>
+            {% else %}
+                <a href="{{ url_for('login') }}">Войти</a>
+                <a href="{{ url_for('register') }}">Регистрация</a>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Основной контент -->
+    <div class="app">
+        <!-- Левая панель (оставляем как в index.html) -->
+        <div class="sidebar">
+            <h2>Категории</h2>
+            <form hx-post="{{ url_for('index') }}" hx-target=".content-area" hx-swap="outerHTML">
+                <div class="tags">
+                    <button type="submit" name="hashtag" value="all" class="tag">
+                        📰 Все новости
+                    </button>
+                    <button type="submit" name="hashtag" value="Политика" class="tag">
+                        🏛️ Политика
+                    </button>
+                    <button type="submit" name="hashtag" value="Экономика" class="tag">
+                        💰 Экономика
+                    </button>
+                    <button type="submit" name="hashtag" value="Спорт" class="tag">
+                        ⚽ Спорт
+                    </button>
+                    <button type="submit" name="hashtag" value="Технологии" class="tag">
+                        💻 Технологии
+                    </button>
+                    <!-- Добавьте другие категории -->
+                </div>
+            </form>
+
+            <!-- Кнопка назад -->
+            <div style="margin-top: 20px;">
+                <a href="{{ url_for('index') }}" class="back-button" style="display: block; text-align: center;">
+                    ← Назад к ленте
+                </a>
+            </div>
+        </div>
+
+        <!-- Центральная панель с содержимым новости -->
+        <div class="content-area feed">
+            <div class="news-detail-header">
+                <h1>Новость</h1>
+                <div class="news-meta">
+                    <span class="news-date">🕒 {{ current_date }}</span>
+                </div>
+            </div>
+
+            <div class="news-content">
+                <!-- Здесь отображаем содержимое файла -->
+                {{ content|safe }}
+            </div>
+
+
+
+        </div>
+    </div>
+
+    <!-- Сообщения flash -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="flash-messages">
+                {% for category, message in messages %}
+                    <div class="flash {{ category }}">{{ message }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+</body>
+</html>
